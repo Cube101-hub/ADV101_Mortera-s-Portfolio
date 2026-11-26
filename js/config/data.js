@@ -3,6 +3,7 @@ export const portfolioData = {
     name: "Jhames Lawrence V. Mortera",
     email: "jaaamesmortera@gmail.com",
     github: "https://github.com/Cube101-hub",
+    resumeUrl: "./assets/resume.pdf",
     location: "Davao City, Philippines",
     status: "Open to Internships & Collabs",
     role: "BSIT 2nd Year · Holy Cross of Davao College",

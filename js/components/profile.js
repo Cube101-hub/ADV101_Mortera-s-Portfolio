@@ -56,6 +56,16 @@ export function renderProfile(copyEmail) {
       el("div", { className: "profile-links" }, [
         link("GitHub", profile.github, "text-link arrow-link", true),
         el(
+          "a",
+          {
+            className: "text-link arrow-link",
+            href: profile.resumeUrl,
+            target: "_blank",
+            rel: "noopener noreferrer",
+          },
+          "Resume",
+        ),
+        el(
           "button",
           {
             className: "copy-button text-link arrow-link",

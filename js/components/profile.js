@@ -50,21 +50,21 @@ export function renderProfile(copyEmail) {
       el("p", { className: "profile-location" }, profile.location),
       localTime,
       el("p", { className: "profile-bio" }, profile.bio),
+      el("p", { className: "profile-focus" }, [
+        el("span", { className: "profile-focus-label" }, "Currently focusing on "),
+        profile.currentFocus,
+      ]),
+      el("p", { className: "profile-background" }, [
+        el("span", { className: "profile-focus-label" }, "Outside class "),
+        profile.personalBackground,
+      ]),
       el("div", { className: "profile-actions" }, [
         link("Get in Touch", "#contact", "primary-link"),
       ]),
       el("div", { className: "profile-links" }, [
         link("GitHub", profile.github, "text-link arrow-link", true),
-        el(
-          "a",
-          {
-            className: "text-link arrow-link",
-            href: profile.resumeUrl,
-            target: "_blank",
-            rel: "noopener noreferrer",
-          },
-          "Resume",
-        ),
+        link("Website", profile.website, "text-link arrow-link", true),
+        link("Resume", profile.resumeUrl, "text-link arrow-link", true),
         el(
           "button",
           {

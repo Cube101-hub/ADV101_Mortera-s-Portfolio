@@ -1,4 +1,5 @@
 import { portfolioData } from "../config/data.js";
+import { renderEngineeringNotes } from "./engineering-notes.js";
 import { createDetailModal } from "./modal.js";
 import { el, sectionHeader } from "../utils/dom.js";
 
@@ -15,6 +16,9 @@ export function renderProjects() {
           { label: "Problem", value: project.problem },
           { label: "Approach", value: project.solution },
           { label: "Stack", value: project.tags.join(" · ") },
+          ...(project.testingNotes
+            ? [{ label: "Physical-device testing", value: project.testingNotes }]
+            : []),
         ],
         tags: project.tags,
         links: [{ label: "GitHub profile", href: portfolioData.profile.github }],
@@ -150,6 +154,7 @@ export function renderProjects() {
       tabs,
       skillFilter,
       list,
+      renderEngineeringNotes(),
       modal.element,
     ],
   );

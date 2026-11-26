@@ -3,11 +3,14 @@ export const portfolioData = {
     name: "Jhames Lawrence V. Mortera",
     email: "jaaamesmortera@gmail.com",
     github: "https://github.com/Cube101-hub",
+    website: "https://morteraportfolio.vercel.app",
     resumeUrl: "./assets/resume.pdf",
     location: "Davao City, Philippines",
-    status: "Open to Internships & Collabs",
+    status: "Open to Internships & Collaborations",
     role: "BSIT 2nd Year · Holy Cross of Davao College",
     bio: "I build Android applications with Java and Firebase, alongside C++ and web projects. As HCDC Arnis Team president, I also lead student athletes and coordinate club initiatives.",
+    currentFocus: "Android + Firebase · modular JavaScript · hardware/system diagnostics",
+    personalBackground: "Collegiate Arnis · music",
     photo: "assets/profile.jpg",
   },
   projects: [
@@ -23,6 +26,8 @@ export const portfolioData = {
         "Mobile experiences need a secure, dependable way to manage identity and keep information current.",
       solution:
         "Combines Firebase authentication with realtime data patterns in an Android-first workflow.",
+      testingNotes:
+        "Check Android builds on physical devices through USB debugging and investigate device or system behavior during testing.",
     },
     {
       index: "02",
@@ -51,13 +56,34 @@ export const portfolioData = {
         "Uses C++ console exercises to explore data organization, algorithms, and object-oriented design.",
     },
   ],
+  engineeringNotes: {
+    summary: "A lightweight portfolio built with browser-native tools.",
+    points: [
+      {
+        label: "Modular ES6",
+        detail: "Data, shared DOM utilities, and focused UI components live in separate modules.",
+      },
+      {
+        label: "Dynamic DOM",
+        detail: "JavaScript renders semantic interface elements from reusable component functions.",
+      },
+      {
+        label: "No UI framework",
+        detail: "The interface uses vanilla JavaScript and native browser APIs with zero external UI frameworks.",
+      },
+      {
+        label: "Why this structure",
+        detail: "Clear responsibilities make the portfolio easier to maintain and extend without extra framework overhead.",
+      },
+    ],
+  },
   experience: [
     {
       dates: "2026 — Present",
       title: "Club President, HCDC Arnis Team",
       institution: "Holy Cross of Davao College",
       impact:
-        "Leading athletes and officers, shaping the club emblem and directory, and coordinating with the Office of Student Affairs.",
+        "Coordinating athletes and officers, preparing official documentation for the Office of Student Affairs, and developing the club emblem and directory.",
     },
     {
       dates: "2025 — Present",

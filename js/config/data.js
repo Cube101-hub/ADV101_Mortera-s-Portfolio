@@ -67,6 +67,17 @@ export const portfolioData = {
         "Focusing on object-oriented programming, mobile development, and web technologies.",
     },
   ],
+  certifications: [
+    {
+      title: "C++ Programming 1 — Certificate of Completion",
+      courseSection: "CC102-1D · Computer Programming 1",
+      issuer: "CodeChum",
+      dateIssued: "Dec. 15, 2025",
+      score: "1223 / 1315",
+      verifyUrl: "https://hcdc.codechum.com/certificates/20505",
+      pdfUrl: "./assets/MorteraJhamesLawrence-19950.pdf",
+    },
+  ],
   skills: [
     {
       label: "Languages",

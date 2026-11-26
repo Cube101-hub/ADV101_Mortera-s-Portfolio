@@ -13,7 +13,7 @@ export function renderSkills() {
     "section",
     { className: "section", id: "stack", "aria-label": "Technology stack" },
     [
-      sectionHeader("03", "Tech Stack"),
+      sectionHeader("04", "Tech Stack"),
       el("div", { className: "stack-list" }, rows),
     ],
   );

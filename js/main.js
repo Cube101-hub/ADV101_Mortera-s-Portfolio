@@ -1,4 +1,5 @@
 import { portfolioData } from "./config/data.js";
+import { renderCertifications } from "./components/certifications.js";
 import { renderContact, createContactActions } from "./components/contact.js";
 import { renderExperience } from "./components/experience.js";
 import { renderNavbar } from "./components/navbar.js";
@@ -19,6 +20,7 @@ function mountPortfolio() {
   const content = el("div", { className: "content-stream" }, [
     renderProjects(),
     renderExperience(),
+    renderCertifications(),
     renderSkills(),
     renderContact(contactActions),
   ]);

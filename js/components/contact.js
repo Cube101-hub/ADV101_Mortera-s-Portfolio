@@ -117,7 +117,7 @@ export function renderContact({ copyEmail, showToast }) {
     "section",
     { className: "section", id: "contact", "aria-label": "Contact" },
     [
-      sectionHeader("04", "Contact"),
+      sectionHeader("05", "Contact"),
       el("p", { className: "contact-intro" }, "Have something in mind? Let's talk."),
       el("div", { className: "contact-email-row" }, [
         link(

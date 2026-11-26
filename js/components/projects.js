@@ -1,85 +1,26 @@
 import { portfolioData } from "../config/data.js";
-import { el, link, sectionHeader } from "../utils/dom.js";
+import { createDetailModal } from "./modal.js";
+import { el, sectionHeader } from "../utils/dom.js";
 
 export function renderProjects() {
-  const dialogIndex = el("span", { className: "dialog-index" });
-  const dialogCategory = el("span", { className: "dialog-category" });
-  const dialogTitle = el("h2", { className: "dialog-title", id: "project-dialog-title" });
-  const dialogOverview = el("p", { className: "dialog-overview" });
-  const dialogDetails = el("div", { className: "dialog-details" });
-  const dialogTags = el("div", { className: "dialog-tags" });
-  const closeButton = el(
-    "button",
-    {
-      className: "dialog-close",
-      type: "button",
-      "aria-label": "Close project details",
-    },
-    "×",
-  );
-  const dialog = el(
-    "dialog",
-    { className: "project-dialog", "aria-labelledby": dialogTitle.id },
-    el("div", { className: "dialog-inner" }, [
-      el("div", { className: "dialog-topline" }, [
-        el("div", {}, [dialogIndex, " · ", dialogCategory]),
-        closeButton,
-      ]),
-      dialogTitle,
-      dialogOverview,
-      dialogDetails,
-      dialogTags,
-      link(
-        "GitHub profile",
-        portfolioData.profile.github,
-        "dialog-github arrow-link",
-        true,
-      ),
-    ]),
-  );
-
-  closeButton.addEventListener("click", () => dialog.close());
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
-  });
-  dialog.addEventListener("cancel", (event) => {
-    event.preventDefault();
-    dialog.close();
-  });
-  window.addEventListener(
-    "keydown",
-    (event) => {
-      if (event.key === "Escape" && dialog.open) {
-        event.preventDefault();
-        dialog.close();
-      }
-    },
-    true,
-  );
-
-  let projectTrigger;
-  dialog.addEventListener("close", () => projectTrigger?.focus());
+  const modal = createDetailModal();
 
   function openProject(project, trigger) {
-    projectTrigger = trigger;
-    dialogIndex.textContent = project.index;
-    dialogCategory.textContent = project.category;
-    dialogTitle.textContent = project.title;
-    dialogOverview.textContent = project.overview;
-    dialogDetails.replaceChildren(
-      ...[
-        ["Problem", project.problem],
-        ["Approach", project.solution],
-      ].map(([label, text]) =>
-        el("section", { className: "dialog-detail" }, [
-          el("h3", {}, label),
-          el("p", {}, text),
-        ]),
-      ),
+    modal.open(
+      {
+        eyebrow: `${project.index} · ${project.category}`,
+        title: project.title,
+        overview: project.overview,
+        details: [
+          { label: "Problem", value: project.problem },
+          { label: "Approach", value: project.solution },
+          { label: "Stack", value: project.tags.join(" · ") },
+        ],
+        tags: project.tags,
+        links: [{ label: "GitHub profile", href: portfolioData.profile.github }],
+      },
+      trigger,
     );
-    dialogTags.replaceChildren(...project.tags.map((tag) => el("span", {}, tag)));
-    dialog.showModal();
-    closeButton.focus();
   }
 
   const tabs = el("div", {
@@ -88,40 +29,97 @@ export function renderProjects() {
     "aria-label": "Filter projects",
   });
   const list = el("div", { className: "project-list", "aria-live": "polite" });
+  const skillFilter = el("div", { className: "skill-filter", hidden: true });
+  const skillFilterLabel = el("span", { className: "skill-filter-label" });
+  const clearSkillFilter = el(
+    "button",
+    { className: "clear-filter", type: "button" },
+    "Clear filter",
+  );
+  skillFilter.append(skillFilterLabel, clearSkillFilter);
   const categories = ["All", "Mobile", "Systems & Web"];
   let activeCategory = "All";
+  let activeSkill = "";
+  const skillAliases = {
+    "web development": ["web"],
+    "responsive ui": ["responsive"],
+  };
+
+  function normalizeSkill(value) {
+    return value
+      .toLocaleLowerCase()
+      .replace(/\s*\([^)]*\)/g, "")
+      .replace(/\d+$/g, "")
+      .trim();
+  }
+
+  function isSkillMatch(project) {
+    const skill = normalizeSkill(activeSkill);
+    const terms = [skill, ...(skillAliases[skill] ?? [])];
+    return [...project.tags, project.title, project.description, project.overview].some((value) => {
+      const candidate = normalizeSkill(value);
+      return terms.some((term) =>
+        candidate === term ||
+        candidate.startsWith(`${term} `) ||
+        term.startsWith(`${candidate} `) ||
+        (skillAliases[skill]?.includes(term) && new RegExp(`\\b${term}\\b`).test(candidate)),
+      );
+    });
+  }
 
   function renderRows() {
+    const categoryProjects = portfolioData.projects.filter(
+      (project) => activeCategory === "All" || project.category === activeCategory,
+    );
+    const hasSkillMatches = !activeSkill || categoryProjects.some(isSkillMatch);
     list.replaceChildren(
-      ...portfolioData.projects
-        .filter((project) => activeCategory === "All" || project.category === activeCategory)
-        .map((project) => {
-          let row;
-          row = el(
-            "button",
-            {
-              className: "project-row",
-              type: "button",
-              "aria-label": `View details for ${project.title}`,
-              onClick: () => openProject(project, row),
-            },
-            [
-              el("span", { className: "project-index" }, project.index),
-              el("span", { className: "project-copy" }, [
-                el("span", { className: "project-title" }, project.title),
-                el("span", { className: "project-description" }, project.description),
-              ]),
-              el("span", { className: "project-tags", "aria-hidden": "true" }, project.tags.join(" · ")),
-              el("span", { className: "project-arrow", "aria-hidden": "true" }, "↗"),
-            ],
-          );
-          return row;
-        }),
+      ...categoryProjects.map((project) => {
+        const matchesSkill = !activeSkill || isSkillMatch(project);
+        const isDimmed = activeSkill && hasSkillMatches && !matchesSkill;
+        let row;
+        row = el(
+          "button",
+          {
+            className: `project-row${activeSkill ? (matchesSkill ? " is-skill-match" : isDimmed ? " is-skill-muted" : "") : ""}`,
+            type: "button",
+            "aria-label": `View details for ${project.title}`,
+            onClick: () => openProject(project, row),
+          },
+          [
+            el("span", { className: "project-index" }, project.index),
+            el("span", { className: "project-copy" }, [
+              el("span", { className: "project-title" }, project.title),
+              el("span", { className: "project-description" }, project.description),
+            ]),
+            el("span", { className: "project-tags", "aria-hidden": "true" }, project.tags.join(" · ")),
+            el("span", { className: "project-arrow", "aria-hidden": "true" }, "↗"),
+          ],
+        );
+        return row;
+      }),
     );
     tabs.querySelectorAll("button").forEach((button) => {
       button.setAttribute("aria-pressed", String(button.dataset.category === activeCategory));
     });
+    skillFilter.hidden = !activeSkill;
+    if (activeSkill) {
+      skillFilterLabel.textContent = hasSkillMatches
+        ? `Projects matching ${activeSkill}`
+        : `No matching projects listed for ${activeSkill}`;
+    } else {
+      skillFilterLabel.textContent = "";
+    }
   }
+
+  clearSkillFilter.addEventListener("click", () => {
+    activeSkill = "";
+    renderRows();
+  });
+  window.addEventListener("portfolio:skill-filter", (event) => {
+    activeSkill = event.detail.skill;
+    activeCategory = "All";
+    renderRows();
+  });
 
   categories.forEach((category) => {
     tabs.append(
@@ -150,8 +148,9 @@ export function renderProjects() {
     [
       sectionHeader("01", "Selected Projects"),
       tabs,
+      skillFilter,
       list,
-      dialog,
+      modal.element,
     ],
   );
 }

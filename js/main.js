@@ -1,5 +1,6 @@
 import { portfolioData } from "./config/data.js";
 import { renderCertifications } from "./components/certifications.js";
+import { renderCommandPalette } from "./components/command-palette.js";
 import { renderContact, createContactActions } from "./components/contact.js";
 import { renderExperience } from "./components/experience.js";
 import { renderNavbar } from "./components/navbar.js";
@@ -15,6 +16,7 @@ function mountPortfolio() {
 
   injectStyles();
   const contactActions = createContactActions();
+  const commandPalette = renderCommandPalette(contactActions);
   const header = renderNavbar();
   const profile = renderProfile(contactActions.copyEmail);
   const content = el("div", { className: "content-stream" }, [
@@ -30,7 +32,7 @@ function mountPortfolio() {
     el("p", {}, portfolioData.contact.location),
   ]);
 
-  app.replaceChildren(header, main, footer, contactActions.toast);
+  app.replaceChildren(header, main, footer, contactActions.toast, commandPalette.element);
 
   const shortcutTargets = ["projects", "experience", "stack", "contact"];
   document.addEventListener("keydown", (event) => {

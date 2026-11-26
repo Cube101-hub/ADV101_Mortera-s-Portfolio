@@ -485,6 +485,41 @@ const styles = `
     transform: translateX(3px);
   }
 
+  .project-row.is-skill-muted {
+    opacity: 0.38;
+  }
+
+  .project-row.is-skill-match .project-title {
+    color: var(--text);
+  }
+
+  .skill-filter {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 12px 0 4px;
+    color: var(--muted);
+    font-size: 0.72rem;
+  }
+
+  .skill-filter[hidden] {
+    display: none;
+  }
+
+  .clear-filter {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+    transition: color 150ms ease;
+  }
+
+  .clear-filter:hover {
+    color: var(--accent);
+  }
+
   .experience-list {
     display: grid;
   }
@@ -529,15 +564,29 @@ const styles = `
   }
 
   .certification-row {
+    border-top: 1px solid var(--line);
+  }
+
+  .certification-trigger {
     display: grid;
-    grid-template-columns: 115px minmax(0, 1fr);
+    width: 100%;
+    grid-template-columns: 115px minmax(0, 1fr) 14px;
+    align-items: center;
     gap: 16px;
     padding-block: 16px;
-    border-top: 1px solid var(--line);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
   }
 
   .certification-row:last-child {
     border-bottom: 1px solid var(--line);
+  }
+
+  .certification-copy {
+    min-width: 0;
   }
 
   .certification-date,
@@ -552,48 +601,21 @@ const styles = `
     white-space: nowrap;
   }
 
-  .certification-heading {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 8px 16px;
-  }
-
   .certification-title {
+    display: block;
     margin-bottom: 3px;
     color: var(--text);
     font-size: 1.0625rem;
     font-weight: 540;
-  }
-
-  .certification-links {
-    display: flex;
-    flex: 0 0 auto;
-    gap: 12px;
-    font-size: 0.75rem;
-  }
-
-  .certification-verify {
-    color: #d7d7da;
     transition: color 150ms ease;
   }
 
-  .certification-verify:hover,
-  .certification-verify:hover::after {
+  .certification-trigger:hover .certification-title {
     color: var(--accent);
   }
 
-  .certification-pdf {
-    color: var(--muted);
-    transition: color 150ms ease;
-  }
-
-  .certification-pdf:hover {
-    color: var(--text);
-  }
-
   .certification-metadata {
+    display: block;
     margin: 0;
     line-height: 1.6;
   }
@@ -614,10 +636,27 @@ const styles = `
   }
 
   .stack-values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
     margin: 0;
+  }
+
+  .skill-chip {
+    padding: 0;
+    border: 0;
+    background: transparent;
     color: #d3d3d7;
     font-size: 0.76rem;
     line-height: 1.8;
+    text-align: left;
+    cursor: pointer;
+    transition: color 150ms ease;
+  }
+
+  .skill-chip:hover,
+  .skill-chip:focus-visible {
+    color: var(--accent);
   }
 
   .contact-intro {
@@ -684,6 +723,20 @@ const styles = `
     color: #5e5e64;
   }
 
+  .field input[aria-invalid="true"],
+  .field textarea[aria-invalid="true"] {
+    border-bottom-color: var(--accent);
+  }
+
+  .field-error {
+    color: #f87171;
+    font-size: 0.72rem;
+  }
+
+  .field-error[hidden] {
+    display: none;
+  }
+
   .form-bottom {
     display: flex;
     flex-wrap: wrap;
@@ -713,6 +766,14 @@ const styles = `
     font-size: 0.74rem;
   }
 
+  .form-status.is-error {
+    color: #f87171;
+  }
+
+  .form-status.is-success {
+    color: var(--text);
+  }
+
   .site-footer {
     display: flex;
     flex-wrap: wrap;
@@ -728,17 +789,19 @@ const styles = `
     margin: 0;
   }
 
-  .project-dialog {
+  .detail-dialog,
+  .command-dialog {
     width: min(100% - 32px, 560px);
     max-height: min(82vh, 700px);
     padding: 0;
     overflow: auto;
-    border: 1px solid #303036;
-    background: var(--canvas);
+    border: 1px solid #242429;
+    background: var(--surface);
     color: var(--text);
   }
 
-  .project-dialog::backdrop {
+  .detail-dialog::backdrop,
+  .command-dialog::backdrop {
     background: rgb(0 0 0 / 78%);
     backdrop-filter: blur(4px);
   }
@@ -754,8 +817,7 @@ const styles = `
     margin-bottom: 22px;
   }
 
-  .dialog-index,
-  .dialog-category {
+  .dialog-index {
     color: var(--muted);
     font-family: var(--mono);
     font-size: 0.68rem;
@@ -815,11 +877,95 @@ const styles = `
     font-size: 0.67rem;
   }
 
-  .dialog-github {
-    display: inline-block;
-    margin-top: 22px;
+  .dialog-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+
+  .dialog-links[hidden] {
+    display: none;
+  }
+
+  .dialog-link {
     color: #dedee2;
     font-size: 0.78rem;
+    transition: color 150ms ease;
+  }
+
+  .dialog-link:hover,
+  .dialog-link:hover::after {
+    color: var(--accent);
+  }
+
+  .command-dialog {
+    width: min(100% - 32px, 520px);
+  }
+
+  .command-inner {
+    padding: 20px;
+  }
+
+  .command-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 560;
+  }
+
+  .command-search {
+    width: 100%;
+    padding: 10px 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.9rem;
+  }
+
+  .command-results {
+    display: grid;
+    max-height: 45vh;
+    gap: 3px;
+    margin-top: 10px;
+    overflow-y: auto;
+  }
+
+  .command-option {
+    padding: 9px 10px;
+    border: 0;
+    background: transparent;
+    color: #d7d7da;
+    font-size: 0.84rem;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .command-option:hover,
+  .command-option.is-active {
+    background: #1b1b20;
+    color: var(--text);
+  }
+
+  .command-option.is-active {
+    box-shadow: inset 2px 0 var(--accent);
+  }
+
+  .command-empty,
+  .command-hint {
+    color: var(--muted);
+    font-size: 0.72rem;
+  }
+
+  .command-empty {
+    margin: 10px;
+  }
+
+  .command-hint {
+    margin: 13px 0 0;
+    font-family: var(--mono);
   }
 
   .toast {
@@ -980,9 +1126,22 @@ const styles = `
       gap: 4px;
     }
 
-    .certification-row {
-      grid-template-columns: 1fr;
-      gap: 4px;
+    .certification-trigger {
+      grid-template-columns: 1fr 13px;
+      gap: 4px 10px;
+    }
+
+    .certification-date {
+      grid-column: 1;
+    }
+
+    .certification-copy {
+      grid-column: 1;
+    }
+
+    .certification-trigger .project-arrow {
+      grid-column: 2;
+      grid-row: 1 / span 2;
     }
 
     .experience-date {

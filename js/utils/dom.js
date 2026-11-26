@@ -31,7 +31,7 @@ export function link(label, href, className = "", external = false) {
       className,
       href,
       target: external ? "_blank" : undefined,
-      rel: external ? "noreferrer" : undefined,
+      rel: external ? "noopener noreferrer" : undefined,
     },
     label,
   );

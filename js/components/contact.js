@@ -20,6 +20,7 @@ export function createContactActions() {
     try {
       await navigator.clipboard.writeText(portfolioData.profile.email);
       showToast("Copied to clipboard");
+      return true;
     } catch (error) {
       const temporaryInput = el("textarea", {
         value: portfolioData.profile.email,
@@ -45,10 +46,11 @@ export function createContactActions() {
 
       if (copied) {
         showToast("Copied to clipboard");
-        return;
+        return true;
       }
       showToast("Clipboard unavailable — use the email link to contact me.");
       console.error("Could not copy the contact email.", error);
+      return false;
     }
   }
 
@@ -63,38 +65,83 @@ function createField(labelText, name, type, placeholder) {
     type: type === "textarea" ? undefined : type,
     placeholder,
     required: true,
-    minLength: type === "textarea" ? 10 : undefined,
+    minLength: type === "textarea" ? 10 : name === "name" ? 2 : undefined,
     autocomplete: name === "name" ? "name" : name === "email" ? "email" : undefined,
+    "aria-describedby": `${id}-error`,
+    "aria-invalid": "false",
   });
   return el("div", { className: "field" }, [
     el("label", { htmlFor: id }, labelText),
     input,
+    el("span", { className: "field-error", id: `${id}-error`, hidden: true }),
   ]);
 }
 
 export function renderContact({ copyEmail, showToast }) {
   const formStatus = el("p", {
     className: "form-status",
-    role: "status",
-    "aria-live": "polite",
+    role: "alert",
+    "aria-live": "assertive",
   });
-  const form = el("form", { className: "message-form" });
+  const form = el("form", { className: "message-form", novalidate: true });
+
+  function getError(input) {
+    const value = input.value.trim();
+    if (!value) return "This field is required.";
+    if (input.name === "name" && value.length < 2) {
+      return "Please enter at least 2 characters.";
+    }
+    if (input.name === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      return "Enter a valid email address.";
+    }
+    if (input.name === "message" && value.length < 10) {
+      return "Please enter at least 10 characters.";
+    }
+    return "";
+  }
+
+  function updateField(input) {
+    const error = getError(input);
+    const errorMessage = document.getElementById(`${input.id}-error`);
+    input.setAttribute("aria-invalid", String(Boolean(error)));
+    errorMessage.textContent = error;
+    errorMessage.hidden = !error;
+    return !error;
+  }
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     formStatus.textContent = "";
-    if (!form.reportValidity()) return;
+    formStatus.classList.remove("is-error", "is-success");
+    const inputs = [...form.querySelectorAll("input, textarea")];
+    const invalidInputs = inputs.filter((input) => !updateField(input));
+    if (invalidInputs.length) {
+      formStatus.textContent = "Please correct the highlighted fields.";
+      formStatus.classList.add("is-error");
+      invalidInputs[0].focus();
+      return;
+    }
 
-    const data = new FormData(form);
-    const name = String(data.get("name")).trim();
-    const email = String(data.get("email")).trim();
-    const message = String(data.get("message")).trim();
+    const [nameInput, emailInput, messageInput] = inputs;
+    const name = nameInput.value.trim();
+    const email = emailInput.value.trim();
+    const message = messageInput.value.trim();
     const subject = `Portfolio message from ${name}`;
     const body = `${message}\n\nFrom: ${name} (${email})`;
-    formStatus.textContent = "Thanks! Your email app is opening with your message ready to send.";
+    formStatus.textContent = "Your email app is opening with your message ready to send.";
+    formStatus.classList.add("is-success");
     showToast("Opening email app");
     window.location.href =
       `mailto:${portfolioData.profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  });
+
+  form.addEventListener("input", (event) => {
+    if (!(event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement)) {
+      return;
+    }
+    formStatus.textContent = "";
+    formStatus.classList.remove("is-error", "is-success");
+    updateField(event.target);
   });
 
   form.append(
@@ -107,11 +154,16 @@ export function renderContact({ copyEmail, showToast }) {
     ]),
   );
 
-  const copyButton = el(
-    "button",
-    { className: "copy-button", type: "button", onClick: copyEmail },
-    "Copy email",
-  );
+  const copyButton = el("button", { className: "copy-button", type: "button" }, "Copy email");
+  let copyFeedbackTimer = 0;
+  copyButton.addEventListener("click", async () => {
+    if (!(await copyEmail())) return;
+    copyButton.textContent = "Copied!";
+    window.clearTimeout(copyFeedbackTimer);
+    copyFeedbackTimer = window.setTimeout(() => {
+      copyButton.textContent = "Copy email";
+    }, 1800);
+  });
 
   return el(
     "section",

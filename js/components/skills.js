@@ -5,7 +5,26 @@ export function renderSkills() {
   const rows = portfolioData.skills.map((group) =>
     el("div", { className: "stack-row" }, [
       el("h3", { className: "stack-label" }, group.label),
-      el("p", { className: "stack-values" }, group.values.join(", ")),
+      el(
+        "div",
+        { className: "stack-values" },
+        group.values.map((skill) =>
+          el(
+            "button",
+            {
+              className: "skill-chip",
+              type: "button",
+              onClick: () =>
+                window.dispatchEvent(
+                  new CustomEvent("portfolio:skill-filter", {
+                    detail: { skill },
+                  }),
+                ),
+            },
+            skill,
+          ),
+        ),
+      ),
     ]),
   );
 
